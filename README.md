@@ -56,7 +56,7 @@ For a picker, or a name someone saved. Each of these gives a row, like `art.ROCK
 
 ```sh
 blood test
-blood build blood_icons.main -o gallery && ./gallery > gallery.html   # every icon on one page, works offline
+blood build gallery.main -o icons-page && ./icons-page > gallery.html # every icon on one page, works offline
 bun tools/lucide.ts <lucide-static>                                   # take in Lucide's new icons
 bun tools/draw.ts                                                     # draw everything again, about 20 seconds
 bun tools/draw.ts style                                               # only the stylesheet

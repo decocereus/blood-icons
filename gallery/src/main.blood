@@ -1,13 +1,13 @@
-/// A page to look at every icon: `blood build blood_icons.main -o gallery && ./gallery > gallery.html`.
-namespace blood_icons
+/// A page to look at every icon: `blood build gallery.main -o icons-page && ./icons-page > gallery.html`.
+namespace gallery
 
-pub fn main() -> () fails { std.sys.IoError } { provide { std.sys.Host } { std.sys.Stdio.write_out(std.bytes.of_str(gallery()))? } }
+pub fn main() -> () fails { std.sys.IoError } { provide { std.sys.Host } { std.sys.Stdio.write_out(std.bytes.of_str(page()))? } }
 
-pub fn gallery() -> str {
+priv fn page() -> str {
     let out = std.bytes.Bytes.with_capacity(9000000)
-    out.push_str(PAGE_TOP); out.push_str(STYLE); out.push_str(PAGE_MID)
+    out.push_str(PAGE_TOP); out.push_str(blood_icons.STYLE); out.push_str(PAGE_MID)
     let shown: Set<str> = Set.new()
-    for line in "$SETS\n$MORE".split("\n") {
+    for line in "${blood_icons.SETS}\n${blood_icons.MORE}".split("\n") {
         let tab = line.find("\t") ?? line.len()
         open_section(mut out, line[0..tab].clone())
         let names: str = line[tab + 1..line.len()].clone()
@@ -15,7 +15,7 @@ pub fn gallery() -> str {
         out.push_str("</ul></section>")
     }
     open_section(mut out, "Everything else")
-    for name in NAMES.split(" ") { if !shown.contains(name) { tile(mut out, name) } }
+    for name in blood_icons.NAMES.split(" ") { if !shown.contains(name) { tile(mut out, name) } }
     out.push_str("</ul></section>")
     out.push_str(PAGE_END)
     out.to_str() ?? ""
@@ -27,7 +27,7 @@ priv fn open_section(mut out: std.bytes.Bytes, title: str) {
 
 priv fn tile(mut out: std.bytes.Bytes, name: str) {
     out.push_str("<li><button type=\"button\" data-name=\""); out.push_str(name); out.push_str("\">")
-    out.push_str(svg(named(name), ""))
+    out.push_str(blood_icons.svg(blood_icons.named(name), ""))
     out.push_str("<span>"); out.push_str(name); out.push_str("</span></button></li>")
 }
 

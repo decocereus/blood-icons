@@ -2,5 +2,4 @@
 Package {
     name: "blood_icons"
     src: "src"
-    entry: "blood_icons.main"
 }

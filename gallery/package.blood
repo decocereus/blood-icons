@@ -1,0 +1,7 @@
+/// Every icon on one page.
+Package {
+    name: "gallery"
+    src: "src"
+    entry: "gallery.main"
+    deps: [Dep { name: "blood_icons", source: .Path { path: ".." } }]
+}

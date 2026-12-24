@@ -1,0 +1,64 @@
+/// Blood Icons. An icon goes in, SVG comes out: no state, no files, no dependencies, no script.
+///
+///     blood_icons.svg(art.ROCKET, "size-4")                         // decorative, takes the text colour
+///     blood_icons.icon(art.BELL).class("size-4").still().svg()      // this one keeps still
+///     blood_icons.icon(art.FOLDER).dry().svg()                      // this one has no blood in it
+///     blood_icons.icon(art.TRASH_2).title("Delete").svg()           // announced by screen readers
+///     blood_icons.STYLE                                             // colour, weight and motion. A page needs it once
+///
+/// Every icon is a torn line with blood in it. What an outline encloses is a vessel, part full; an open drawing is
+/// dipped. Pointed at, the icon does what the thing does, its blood sloshes and stays higher.
+///
+/// `art.ROCKET` is a constant, and a build holds only the constants it names. names.blood finds icons by name.
+namespace blood_icons
+
+/// How heavy the line is.
+@derive(Copy) pub enum Weight { Light, Regular, Bold }
+
+/// An icon and how it should look. What is not said follows the page.
+pub struct Icon { row: str, name: str, says: str, moves: bool, blood: bool, full: bool, weight: Option<Weight> }
+
+pub fn icon(row: str) -> Icon { Icon { row: row.clone(), name: "", says: "", moves: true, blood: true, full: false, weight: .None } }
+
+/// Classes for the `<svg>`. Without a size it is 24 by 24.
+pub fn Icon.class(move i: Icon, class: str) -> Icon { i.name = class.clone(); i }
+
+/// What the icon says to someone who cannot see it. Without this it is decorative.
+pub fn Icon.title(move i: Icon, text: str) -> Icon { i.says = text.clone(); i }
+
+/// Whether it moves when it is pointed at. It does, unless you say otherwise.
+pub fn Icon.motion(move i: Icon, on: bool) -> Icon { i.moves = on; i }
+
+/// Whether there is blood in it. Without, it is the torn line alone, in the colour of the text.
+pub fn Icon.blood(move i: Icon, on: bool) -> Icon { i.blood = on; i }
+
+/// Short for `.motion(false)`.
+pub fn Icon.still(move i: Icon) -> Icon { i.moves = false; i }
+
+/// Short for `.blood(false)`.
+pub fn Icon.dry(move i: Icon) -> Icon { i.blood = false; i }
+
+/// Full of blood, for something that is on.
+pub fn Icon.full(move i: Icon) -> Icon { i.full = true; i }
+
+pub fn Icon.weight(move i: Icon, weight: Weight) -> Icon { i.weight = .Some(weight); i }
+
+/// The whole `<svg>`, or nothing when there is no drawing.
+pub fn Icon.svg(i: Icon) -> str {
+    let inner = body(i.row)
+    if inner.is_empty() { return "" }
+    let class = "blood-icon"
+    if !i.moves { class.push(" blood-icon-still") }
+    if !i.blood { class.push(" blood-icon-dry") }
+    if i.full { class.push(" blood-icon-full") }
+    if !i.name.is_empty() { class.push(" "); class.push(plain(i.name)) }
+    let weight = match i.weight { .None => "", .Some(w) => match w { .Light => " style=\"--blood-icon-weight:0\"", .Regular => " style=\"--blood-icon-weight:.4\"", .Bold => " style=\"--blood-icon-weight:.9\"" } }
+    let says = plain(i.says)
+    let (extra, first) = if says.is_empty() { (" aria-hidden=\"true\"", "") } else { (" role=\"img\" aria-label=\"$says\"", "<title>$says</title>") }
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"currentColor\" class=\"$class\"$weight$extra>$first$inner</svg>"
+}
+
+/// A decorative icon in one call.
+pub fn svg(row: str, class: str) -> str { icon(row).class(class).svg() }
+
+priv fn plain(t: str) -> str { t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;") }

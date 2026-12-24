@@ -1,0 +1,102 @@
+/// Icons by name, for pickers and for names that were saved.
+///
+///     blood_icons.named("rocket")            // every icon is in the build then
+///     blood_icons.find(MINE, "rocket")       // from the ones you name in a sorted list of your own
+///     Pack.read(text).named("rocket")        // from pack/blood-icons.txt, loaded when it is needed
+///
+/// Each gives a row like `art.ROCKET`, or an empty string.
+namespace blood_icons
+
+/// Sections for a picker, `Name<tab>icon icon…` a line: the 91 that T3 Code offers.
+pub const SETS: str = "Work\tbriefcase kanban list-todo clipboard-list calendar target flag trophy presentation chart-line chart-pie users message-square mail inbox megaphone handshake\nCode\tfolder-code code-2 terminal braces bug git-branch git-pull-request git-merge git-commit-horizontal server database cpu bot sparkles workflow blocks puzzle cloud-cog\nFiles\tfolder folder-open folder-git-2 file file-text file-code files archive book-open notebook-pen bookmark image paperclip package\nStatus\tcircle-check circle-alert circle-dot clock hourglass timer eye shield-check lock flame zap star heart pin bell\nObjects\trocket wrench cog lightbulb flask-conical key palette pen-tool camera music gamepad-2 gift coffee shopping-bag brain\nPlaces\tglobe-2 cloud smartphone monitor layers-3 house map compass plane leaf sun moon"
+
+/// More of the same.
+pub const MORE: str = "Work\tbuilding-2 calculator landmark badge-check contact notebook newspaper receipt scale gavel signature stamp wallet credit-card banknote coins percent chart-column chart-area gauge\nCode\tcode square-terminal binary regex variable webhook container component layout-dashboard git-fork git-compare circuit-board memory-stick hard-drive network router key-round test-tube microscope atom\nFiles\tfolder-tree folder-search save download upload copy scissors printer library scroll-text sticky-note tag link hash table\nStatus\tcheck x loader refresh-cw rotate-ccw activity battery-full power thumbs-up award medal crown\nObjects\thammer drill axe anvil magnet umbrella glasses headphones mic video film radio guitar dices swords pizza apple cake-slice wine shirt watch gem backpack luggage\nPlaces\tmountain tent tree-pine tree-palm flower sprout waves anchor ship car bike train-front sailboat map-pin signpost castle church school hospital store factory snowflake rainbow\nAnimals\tcat dog fish turtle snail paw-print worm egg bone feather shell"
+
+/// The drawing a name means: other names Lucide uses or used, and the way it writes digits in class names (`trash2`).
+/// Unknown names come back as they are.
+pub fn current(name: str) -> str {
+    if named_here(name) { return name.clone() }
+    if other(name) is .Some(now) { return now.clone() }
+    let n = name.len()
+    if n < 2 || !is_digit(name.byte(n - 1)) { return name.clone() }
+    let at = n
+    while at > 0 && is_digit(name.byte(at - 1)) { at -= 1 }
+    if at == 0 || name.byte(at - 1) == '-' { return name.clone() }
+    let apart = "${name[0..at]}-${name[at..n]}"
+    other(apart) ?? apart
+}
+
+priv fn other(name: str) -> Option<str> {
+    if name.is_empty() || name.contains(" ") || name.contains("=") { return .None }
+    let want = " $name="
+    let from = (ALSO.find(want) ?? return .None) + want.len()
+    .Some(ALSO[from..ALSO.find_from(" ", from) ?? ALSO.len()].clone())
+}
+
+@inline
+priv fn is_digit(c: u8) -> bool { c >= '0' && c <= '9' }
+
+/// Whether there is an icon by this name.
+pub fn known(name: str) -> bool { named_here(current(name)) }
+
+priv fn named_here(name: str) -> bool { !name.is_empty() && !name.contains(" ") && (listed(NAMES, name) || listed(OWN, name)) }
+
+priv fn listed(all: str, name: str) -> bool { all == name || all.contains(" $name ") || all.starts_with("$name ") || all.ends_with(" $name") }
+
+/// Lucide's own drawing, for a page that should look like Lucide. It has none for the names in OWN.
+pub fn lucide(name: str) -> str { let it = lucide_drawing(name); if it.is_empty() { lucide_drawing(current(name)) } else { it } }
+
+/// One of all icons. Naming this puts the whole set in the build, about 1.8 MB.
+pub fn named(name: str) -> str { find(blood_icons.art.ALL, name) }
+
+/// One of `rows`, which are sorted by name as `art.ALL` is.
+pub fn find(rows: [str], name: str) -> str {
+    let it = row_of(rows, name)
+    if !it.is_empty() { return it }
+    let now = current(name)
+    if now == name { it } else { row_of(rows, now) }
+}
+
+priv fn row_of(rows: [str], name: str) -> str {
+    let want = "$name\t"
+    let lo: u64 = 0
+    let hi = rows.len()
+    while lo < hi {
+        let mid = (lo + hi) / 2
+        if rows[mid].starts_with(want) { return rows[mid].clone() }
+        if rows[mid] < want { lo = mid + 1 } else { hi = mid }
+    }
+    ""
+}
+
+/// Icons that arrive while the app runs: the text of pack/blood-icons.txt.
+pub struct Pack { text: str }
+
+pub fn Pack.read(move text: str) -> Pack { Pack { text } }
+
+pub fn Pack.is_empty(p: Pack) -> bool { p.text.is_empty() }
+
+pub fn Pack.named(p: Pack, name: str) -> str {
+    if p.text.is_empty() { return "" }
+    let it = p.row_of(name)
+    if !it.is_empty() { return it }
+    let now = current(name)
+    if now == name { it } else { p.row_of(now) }
+}
+
+priv fn Pack.row_of(p: Pack, name: str) -> str {
+    let want = "$name\t"
+    let lo: u64 = 0
+    let hi = p.text.len()
+    while lo < hi {
+        // The row that the middle is in.
+        let from = (lo + hi) / 2
+        while from > lo && p.text.byte(from - 1) != '\n' { from -= 1 }
+        let end = p.text.find_from("\n", from) ?? p.text.len()
+        let row: str = p.text[from..end].clone()
+        if row.starts_with(want) { return row }
+        if row < want { lo = end + 1 } else { hi = from }
+    }
+    ""
+}

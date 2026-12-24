@@ -1,6 +1,6 @@
 /// Blood Icons: 2,234 animated icons with blood in them, one for every Lucide icon. Pure functions from a name to SVG.
 Package {
-    name: "blood-icons"
+    name: "blood_icons"
     src: "src"
     entry: "blood_icons.main"
 }

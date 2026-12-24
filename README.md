@@ -7,7 +7,7 @@ Every icon Lucide has is here under the same name, so this set can stand in for 
 ## Use it
 
 ```sh
-blood pkg add github:decocereus/blood-icons@v0.1.0
+blood pkg add github:decocereus/blood-icons@v0.1.0 --name=blood_icons
 ```
 
 Put the stylesheet on the page once. It is `blood_icons.STYLE` in Blood, and `style/icons.css` as a file.

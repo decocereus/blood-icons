@@ -5,7 +5,7 @@
 ///       <path class="bi-ink">                      the line
 ///       <g class="bi-part …">                      up to four loose pieces with a move of their own
 ///
-/// An open drawing holds nothing. It is there twice, `bi-dry` above the level and `bi-wet` below it.
+/// An open drawing holds nothing. It is there twice, `bi-dry` above the level and `bi-wet` below it, and once when it has no blood.
 namespace blood_icons
 
 /// The surface of the blood and all that is under it, wide enough to slosh.
@@ -60,7 +60,12 @@ priv fn digits(mut out: std.bytes.Bytes, n: i64) {
 
 /// What goes inside `<svg class="blood-icon">`, or nothing for an empty row. Elements are closed in full, for readers of plain HTML.
 /// No text of a row ends up in the markup, so a row may come from anywhere.
-pub fn body(row: str) -> str {
+pub fn body(row: str) -> str { drawing(row, true) }
+
+/// The same for an icon that is always `blood-icon-dry`. An open drawing is there once instead of twice, which is half of the work.
+pub fn line(row: str) -> str { drawing(row, false) }
+
+priv fn drawing(row: str, wet: bool) -> str {
     let b: [u8] = row
     let r = Reader { at: (row.find("\t") ?? return "") + 1 }
     let out = std.bytes.Bytes.with_capacity(row.len() * 3)
@@ -78,7 +83,7 @@ pub fn body(row: str) -> str {
         }
         ink.push_str("\">"); r.ink(b, mut ink); ink.push_str("</g>")
     }
-    if room.is_empty() {
+    if room.is_empty() && !wet { out.push_bytes(ink.view_of()) } else if room.is_empty() {
         for side in ["bi-dry", "bi-wet"] {
             out.push_str("<g class=\""); out.push_str(side); out.push_str("\" style=\"--l:"); number(mut out, level * 1000 / 24, true); out.push_str("%\">"); out.push_bytes(ink.view_of()); out.push_str("</g>")
         }

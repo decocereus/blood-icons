@@ -91,6 +91,7 @@ test "an icon is decorative until it has a title, and moves until it is told not
     let dry = icon(art.ROCKET).dry().svg()
     assert dry.contains("class=\"blood-icon blood-icon-dry\"") && dry == icon(art.ROCKET).blood(false).svg() && icon(art.ROCKET).still().dry().svg().contains("class=\"blood-icon blood-icon-still blood-icon-dry\"")
     assert icon(art.ROCKET).still().dry().motion(true).blood(true).svg() == icon(art.ROCKET).svg()
+    assert STYLE.contains(".bi-wet .bi-ink { fill:currentColor")
     // The stylesheet knows the words.
     for word in ["still", "dry", "full"] { assert STYLE.contains(".blood-icon-$word") }
     for word in ["still", "dry"] { assert STYLE.contains(".blood-icons-$word") }
@@ -109,4 +110,21 @@ test "a name finds the same icon in the build, in a list and in the pack" {
     let mine: [str; 3] = [art.BELL, art.ROCKET, art.TRASH_2]
     assert find(mine, "trash2") == art.TRASH_2 && find(mine, "anchor").is_empty() && pack.named("anchor") == art.ANCHOR
     for name in ["", "no-such-icon", "zzz", "a", "\n"] { assert pack.named(name).is_empty() && find(mine, name).is_empty() && Pack.read("").named(name).is_empty() }
+}
+
+test "without blood an open drawing is there once, and a closed one is the same" {
+    let halves: u64 = 0
+    for row in blood_icons.art.ALL {
+        let whole = body(row)
+        let plain = line(row)
+        if whole.contains("class=\"bi-blood\"") { assert plain == whole } else {
+            halves += 1
+            assert whole.split("bi-ink").len() == 2 * plain.split("bi-ink").len() - 1
+            assert !plain.contains("bi-wet") && !plain.contains("bi-dry") && plain.starts_with("<g class=\"bi-body") && plain.ends_with("</g>")
+        }
+    }
+    assert halves == 570
+    let row = named("chevron-down")
+    assert icon(row).dry().svg().contains(line(row)) && icon(row).svg().contains(body(row))
+    assert line("").is_empty() && line("no-row").is_empty()
 }

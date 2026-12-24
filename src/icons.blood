@@ -45,7 +45,7 @@ pub fn Icon.weight(move i: Icon, weight: Weight) -> Icon { i.weight = .Some(weig
 
 /// The whole `<svg>`, or nothing when there is no drawing.
 pub fn Icon.svg(i: Icon) -> str {
-    let inner = body(i.row)
+    let inner = if i.blood { body(i.row) } else { line(i.row) }
     if inner.is_empty() { return "" }
     let class = "blood-icon"
     if !i.moves { class.push(" blood-icon-still") }

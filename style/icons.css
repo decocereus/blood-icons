@@ -15,6 +15,7 @@
 /* Without blood it is the line alone. One that is full, such as a star that is set, is filled with the colour of the line. */
 :is(.blood-icon-dry,.blood-icons-dry .blood-icon) .bi-blood { fill:currentColor }
 :is(.blood-icon-dry,.blood-icons-dry .blood-icon):not(.blood-icon-full,.fill-current) .bi-blood { display:none }
+:is(.blood-icon-dry,.blood-icons-dry .blood-icon) .bi-wet .bi-ink { fill:currentColor; stroke:currentColor }
 /* Open drawings are dipped: dry above the line, wet below it. */
 .bi-dry { clip-path:polygon(-50% -50%,150% -50%,150% var(--l),-50% var(--l)) view-box }
 .bi-wet { clip-path:polygon(-50% var(--l),150% var(--l),150% 150%,-50% 150%) view-box }

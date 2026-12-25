@@ -1,5 +1,7 @@
 # Blood Icons
 
+![Sixty of the icons, each a rough black line with red blood in it](docs/blood-icons.png)
+
 2,234 animated icons, written in Blood. A name goes in and SVG comes out. The package has no state, reads no files, runs no script and has no dependencies.
 
 Every icon Lucide has is here under the same name, so this set can stand in for it. Each one is a torn line with blood in it. Point at an icon and it does what the thing does: bells swing, rockets launch, arrows go their way, lids lift. The blood sloshes and stays higher until you leave.

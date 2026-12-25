@@ -64,7 +64,7 @@ blood build gallery.main -o icons-page
 ./icons-page > gallery.html
 ```
 
-## Contribute
+## Build from source
 
 [pen.ts](tools/pen.ts) draws the outlines and liquid. [moves.ts](tools/moves.ts) assigns animations, [icons.css](style/icons.css) defines them and [draw.blood](src/draw.blood) renders the SVG.
 
@@ -76,6 +76,10 @@ blood test
 ```
 
 Edit the sources above to regenerate `src/art/`, `src/moves.blood`, `src/style.blood` and `pack/`. The Lucide import generates `src/lucide.blood`.
+
+## Bug reports
+
+[Bug reports](https://github.com/decocereus/blood-icons/issues/new) are welcome. We don’t accept pull requests.
 
 ## License
 

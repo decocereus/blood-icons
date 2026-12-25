@@ -1,35 +1,32 @@
-/// Blood Icons. An icon goes in, SVG comes out: no state, no files, no dependencies, no script.
+/// Blood Icons renders animated SVGs in Blood. Include the stylesheet once per page.
 ///
-///     blood_icons.svg(art.ROCKET, "size-4")                         // decorative, takes the text colour
-///     blood_icons.icon(art.BELL).class("size-4").still().svg()      // this one keeps still
-///     blood_icons.icon(art.FOLDER).dry().svg()                      // this one has no blood in it
-///     blood_icons.icon(art.TRASH_2).title("Delete").svg()           // announced by screen readers
-///     blood_icons.STYLE                                             // colour, weight and motion. A page needs it once
+///     blood_icons.svg(blood_icons.art.ROCKET, "size-4")
+///     blood_icons.icon(blood_icons.art.BELL).still().svg()
+///     blood_icons.icon(blood_icons.art.FOLDER).dry().svg()
+///     blood_icons.icon(blood_icons.art.TRASH_2).title("Delete").svg()
+///     blood_icons.STYLE
 ///
-/// Every icon is a torn line with blood in it. What an outline encloses is a vessel, part full; an open drawing is
-/// dipped. Pointed at, the icon does what the thing does, its blood sloshes and stays higher.
-///
-/// `art.ROCKET` is a constant, and a build holds only the constants it names. names.blood finds icons by name.
+/// Use constants to bundle only the icons you need. See names.blood for runtime lookups.
 namespace blood_icons
 
-/// How heavy the line is.
+/// Stroke weight.
 @derive(Copy) pub enum Weight { Light, Regular, Bold }
 
-/// An icon and how it should look. What is not said follows the page.
+/// Per-icon settings override the page defaults.
 pub struct Icon { row: str, name: str, says: str, moves: bool, blood: bool, full: bool, weight: Option<Weight> }
 
 pub fn icon(row: str) -> Icon { Icon { row: row.clone(), name: "", says: "", moves: true, blood: true, full: false, weight: .None } }
 
-/// Classes for the `<svg>`. Without a size it is 24 by 24.
+/// CSS classes for the SVG. The default size is 24 × 24.
 pub fn Icon.class(move i: Icon, class: str) -> Icon { i.name = class.clone(); i }
 
-/// What the icon says to someone who cannot see it. Without this it is decorative.
+/// Set an accessible name. Icons are decorative by default.
 pub fn Icon.title(move i: Icon, text: str) -> Icon { i.says = text.clone(); i }
 
-/// Whether it moves when it is pointed at. It does, unless you say otherwise.
+/// Enable or disable animation on hover and focus. Enabled by default.
 pub fn Icon.motion(move i: Icon, on: bool) -> Icon { i.moves = on; i }
 
-/// Whether there is blood in it. Without, it is the torn line alone, in the colour of the text.
+/// Set to false to draw only the outline in the current text color.
 pub fn Icon.blood(move i: Icon, on: bool) -> Icon { i.blood = on; i }
 
 /// Short for `.motion(false)`.
@@ -38,12 +35,12 @@ pub fn Icon.still(move i: Icon) -> Icon { i.moves = false; i }
 /// Short for `.blood(false)`.
 pub fn Icon.dry(move i: Icon) -> Icon { i.blood = false; i }
 
-/// Full of blood, for something that is on.
+/// Fill the icon to indicate an active state.
 pub fn Icon.full(move i: Icon) -> Icon { i.full = true; i }
 
 pub fn Icon.weight(move i: Icon, weight: Weight) -> Icon { i.weight = .Some(weight); i }
 
-/// The whole `<svg>`, or nothing when there is no drawing.
+/// Return the SVG markup or an empty string for an unknown icon.
 pub fn Icon.svg(i: Icon) -> str {
     let inner = if i.blood { body(i.row) } else { line(i.row) }
     if inner.is_empty() { return "" }

@@ -1,80 +1,82 @@
 # Blood Icons
 
-![Sixty of the icons, each a rough black line with red blood in it](docs/blood-icons.png)
+A library of 2,234 animated SVG icons written in [Blood](https://github.com/anomalyco/blood). The collection pairs 2,231 [Lucide](https://lucide.dev) icons with three originals for Blood Code (`agents`, `mac-mini` and `mac-studio`). Blood renders the SVG and CSS handles the animation. No JavaScript or runtime dependencies are required.
 
-2,234 animated icons, written in Blood. A name goes in and SVG comes out. The package has no state, reads no files, runs no script and has no dependencies.
+![A selection of Blood Icons, including a heart, bell, rocket and folder with red liquid inside their outlines.](docs/blood-icons.png)
 
-Every icon Lucide has is here under the same name, so this set can stand in for it. Each one is a torn line with blood in it. Point at an icon and it does what the thing does: bells swing, rockets launch, arrows go their way, lids lift. The blood sloshes and stays higher until you leave.
+The icons in [Blood Code](https://github.com/decocereus/blood-code) respond to hover and keyboard focus. The bell swings, the rocket lifts off and the red fill rises inside each outline. You can turn off the animation and the fill independently.
 
-## Use it
+## Add your first icon
 
 ```sh
 blood pkg add github:decocereus/blood-icons@v0.1.1 --name=blood_icons
 ```
 
-Put the stylesheet on the page once. It is `blood_icons.STYLE` in Blood, and `style/icons.css` as a file.
+Include the stylesheet once per page, either inline with `blood_icons.STYLE` or as [icons.css](style/icons.css). Then pass an icon constant to `blood_icons.svg`.
 
 ```blood
 "<style>${blood_icons.STYLE}</style>"
 blood_icons.svg(blood_icons.art.ROCKET, "size-4")
 ```
 
-Every icon is a constant: `rocket` is `art.ROCKET`, `arrow-left` is `art.ARROW_LEFT`. **Your build holds the icons you name and no others.** One icon is about 800 bytes, and the full set never ships by accident.
+Turn hyphens into underscores and use uppercase for constants. For example, `arrow-left` becomes `blood_icons.art.ARROW_LEFT`. Referencing constants directly includes only those icons in your build, about 800 bytes each.
 
-## Settings for each icon
+## Customize an icon
 
 ```blood
-blood_icons.icon(art.BELL).class("size-4").svg()                  // moves, and has blood in it
-blood_icons.icon(art.BELL).still().svg()                          // no motion
-blood_icons.icon(art.BELL).dry().svg()                            // no blood, the line alone
-blood_icons.icon(art.BELL).motion(false).blood(false).svg()       // neither
-blood_icons.icon(art.BELL).weight(.Bold).title("Alerts").svg()    // heavier, and announced as "Alerts"
+blood_icons.icon(blood_icons.art.BELL).class("size-4").svg()
+blood_icons.icon(blood_icons.art.BELL).still().svg()
+blood_icons.icon(blood_icons.art.BELL).dry().svg()
+blood_icons.icon(blood_icons.art.BELL).motion(false).blood(false).svg()
+blood_icons.icon(blood_icons.art.BELL).weight(.Bold).title("Alerts").svg()
 ```
 
-| In Blood | As a class on the `<svg>` | For every icon inside an element |
-|---|---|---|
-| `.still()` or `.motion(false)` | `blood-icon-still` | `blood-icons-still` |
-| `.dry()` or `.blood(false)` | `blood-icon-dry` | `blood-icons-dry` |
-| `.full()`, for something that is on | `blood-icon-full` | |
-| `.weight(.Light)`, `.Regular`, `.Bold` | `--blood-icon-weight`: `0`, `.4`, `.9` | the same |
+Icons inherit the text color and are decorative by default. Use `.title("Alerts")` to give a meaningful icon an accessible name. Set `--blood-icon-ink` to change the liquid color.
 
-The line takes the text colour. `--blood-icon-ink` is the colour of the blood, red by default. `blood-icon-go` plays the motion now.
+| Effect | Blood | SVG class | Parent class |
+| --- | --- | --- | --- |
+| Stop animation | `.still()` or `.motion(false)` | `blood-icon-still` | `blood-icons-still` |
+| Show only the outline | `.dry()` or `.blood(false)` | `blood-icon-dry` | `blood-icons-dry` |
+| Show an active state | `.full()` | `blood-icon-full` | — |
 
-Icons move when you point at them, or at the link, button, menu item or tab around them, and when that has the keyboard focus. `data-blood-hover` makes any other element such an area. Nothing moves for people who ask their system for less motion.
+For stroke weight, use `.weight(.Light)`, `.weight(.Regular)` or `.weight(.Bold)`. The corresponding CSS values for `--blood-icon-weight` are `0`, `.4` and `.9`.
 
-## Icons by name
+Animation starts on hover or keyboard focus within a link, button, menu item or tab. Use `data-blood-hover` on another container to give it the same behavior, or add `blood-icon-go` to trigger the animation directly. The stylesheet respects reduced motion preferences.
 
-For a picker, or a name someone saved. Each of these gives a row, like `art.ROCKET`, or an empty string.
+## Look up icons at runtime
 
-| Call | What it costs |
-|---|---|
-| `blood_icons.find(MINE, "rocket")` | The icons in `MINE`, a list of constants sorted by name |
-| `blood_icons.Pack.read(text).named("rocket")` | Nothing in the build. `text` is `pack/blood-icons.txt`, about 1.1 MB with brotli, loaded when you need it |
-| `blood_icons.named("rocket")` | Every icon in the build, about 1.8 MB |
+If you store icon names or build a picker, choose how much of the set to load. Each lookup returns an icon row or an empty string if the name is unknown.
 
-`NAMES` lists every icon. `ALSO` lists 324 other names, new and old, that lead to the same drawings, and class-name spelling (`trash2`) works too. `SETS` and `MORE` are sections for a picker. `lucide(name)` gives Lucide's own drawing, for a page that should look like Lucide.
+| Lookup | What ships |
+| --- | --- |
+| `blood_icons.find(MINE, "rocket")` | Only the constants in your list, sorted by name |
+| `blood_icons.Pack.read(text).named("rocket")` | Load [the icon pack](pack/blood-icons.txt) on demand, about 1.1 MB with Brotli compression |
+| `blood_icons.named("rocket")` | The full set in your build, about 1.8 MB |
 
-## Work on it
+`NAMES` lists the Lucide icons, `OWN` lists the three originals and `ALSO` maps 324 aliases. Lookups also accept spellings such as `trash2`. Use `SETS` and `MORE` for picker categories and `lucide(name)` for the original Lucide artwork.
+
+## Preview the collection
+
+Build the offline gallery, then open `gallery.html` to search by name, try different weights and copy icon names.
 
 ```sh
-blood test
-blood build gallery.main -o icons-page && ./icons-page > gallery.html # every icon on one page, works offline
-bun tools/lucide.ts <lucide-static>                                   # take in Lucide's new icons
-bun tools/draw.ts                                                     # draw everything again, about 20 seconds
-bun tools/draw.ts style                                               # only the stylesheet
+blood build gallery.main -o icons-page
+./icons-page > gallery.html
 ```
 
-| File | What it holds |
-|---|---|
-| `tools/pen.ts` | How a line drawing becomes a torn line, a vessel and loose pieces |
-| `tools/moves.ts` | Which icon does what |
-| `style/icons.css` | The moves themselves |
-| `src/draw.blood` | From a packed drawing to SVG |
+## Contribute
 
-Edit those, then run `draw.ts`. It writes `src/art/`, `src/moves.blood`, `src/style.blood` and `pack/`. `lucide.ts` writes `src/lucide.blood`.
+[pen.ts](tools/pen.ts) draws the outlines and liquid. [moves.ts](tools/moves.ts) assigns animations, [icons.css](style/icons.css) defines them and [draw.blood](src/draw.blood) renders the SVG.
 
-## Licence
+```sh
+bun tools/lucide.ts /path/to/lucide-static  # Import an updated Lucide set
+bun tools/draw.ts                    # Regenerate artwork, motion data, styles and pack
+bun tools/draw.ts style              # Regenerate only the embedded CSS
+blood test
+```
 
-Copyright (c) 2026 decocereus, under the MIT licence in `LICENSE`. You may use, change and sell these icons, as long as that notice stays with them.
+Edit the sources above to regenerate `src/art/`, `src/moves.blood`, `src/style.blood` and `pack/`. The Lucide import generates `src/lucide.blood`.
 
-The shapes start from Lucide's icons, which keep their own ISC licence. Some come from Feather, under MIT. Both are in `NOTICE`. Keep that file too.
+## License
+
+Blood Icons © 2026 decocereus. Released under the [MIT License](LICENSE). The original Lucide and Feather artwork retains its ISC and MIT licenses. Include both [LICENSE](LICENSE) and [NOTICE](NOTICE) when redistributing the icons.

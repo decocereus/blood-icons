@@ -50,11 +50,11 @@ li span{font-size:11px;color:var(--dim);max-width:100%;overflow:hidden;text-over
 "##
 
 priv const PAGE_MID: str = r##"</style></head><body><main>
-<h1>Blood Icons</h1><p>Point at one. Click it to copy its name.</p>
-<div class="bar"><input type="search" id="find" placeholder="Search" aria-label="Search icons">
+<h1>Blood Icons</h1><p>Hover over an icon or focus it with Tab to preview the animation. Select it to copy its name.</p>
+<div class="bar"><input type="search" id="find" placeholder="Search icons by name" aria-label="Search icons">
 <label>Size <select id="size"><option>16</option><option>20</option><option selected>28</option><option>48</option></select></label>
 <label>Weight <select id="weight"><option value="0">Light</option><option value=".4" selected>Regular</option><option value=".9">Bold</option></select></label>
-<label>Page <select id="mode"><option value="dark">Dark</option><option value="light">Light</option></select></label><label><input type="checkbox" data-less="blood-icons-still" checked> Motion</label><label><input type="checkbox" data-less="blood-icons-dry" checked> Blood</label><span id="said" role="status"></span></div>
+<label>Theme <select id="mode"><option value="dark">Dark</option><option value="light">Light</option></select></label><label><input type="checkbox" data-less="blood-icons-still" checked> Motion</label><label><input type="checkbox" data-less="blood-icons-dry" checked> Blood</label><span id="said" role="status"></span></div>
 "##
 
 priv const PAGE_END: str = r##"</main><script>
